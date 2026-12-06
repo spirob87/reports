@@ -1,0 +1,251 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+    <changeSet id="changeset-1" author="sbilis">
+        <sql>
+            -- OPS.INPUT_TYPE definition
+
+            CREATE TABLE "OPS"."INPUT_TYPE"
+            (	"ID" NUMBER(19,0) NOT NULL ENABLE,
+            "CLASS_TYPE_VALUE" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            "NAMED_PARAMETER" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            PRIMARY KEY ("ID")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255,
+            CONSTRAINT "UK74OBYMBP5Q2H9OIOCJSFPCF3A" UNIQUE ("NAMED_PARAMETER", "CLASS_TYPE_VALUE")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS
+            ) SEGMENT CREATION DEFERRED
+            PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255
+            NOCOMPRESS LOGGING;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-2" author="sbilis">
+        <sql>
+            -- OPS.REPORT_DATA_DETAILS definition
+
+            CREATE TABLE "OPS"."REPORT_DATA_DETAILS"
+            (	"ID" NUMBER(19,0) NOT NULL ENABLE,
+            "SQL" VARCHAR2(2048 CHAR) NOT NULL ENABLE,
+            PRIMARY KEY ("ID")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255,
+            CONSTRAINT "UK7H22PFLBBYH94NAMK9EQU4VI6" UNIQUE ("SQL")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 167 COMPUTE STATISTICS
+            ) SEGMENT CREATION DEFERRED
+            PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255
+            NOCOMPRESS LOGGING;
+
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-3" author="sbilis">
+        <sql>
+            -- OPS.SIMPLE_REPORT_TYPE definition
+
+            CREATE TABLE "OPS"."SIMPLE_REPORT_TYPE"
+            (	"ID" NUMBER(19,0) NOT NULL ENABLE,
+            "DESCRIPTION" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            "REPORT_EXTENSION" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            "REQUEST_DATE" TIMESTAMP (6) NOT NULL ENABLE,
+            "REQUESTING_USER" VARCHAR2(255 CHAR),
+            "ID_SIMPLE_REPORT_TYPE" NUMBER(19,0) NOT NULL ENABLE,
+            PRIMARY KEY ("ID")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255,
+            CONSTRAINT "UKIXBHBNHX5DGO6CGDF2JPB5O1J" UNIQUE ("ID_SIMPLE_REPORT_TYPE")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS
+            ) SEGMENT CREATION DEFERRED
+            PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255
+            NOCOMPRESS LOGGING;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-4" author="sbilis">
+        <sql>
+            -- OPS.SIMPLE_REPORT_TYPE foreign keys
+
+            ALTER TABLE "OPS"."SIMPLE_REPORT_TYPE" ADD CONSTRAINT "FKQRSH02IHMYR7K4XK57UNGGNF5" FOREIGN KEY ("ID_SIMPLE_REPORT_TYPE")
+            REFERENCES "OPS"."REPORT_DATA_DETAILS" ("ID") ENABLE;
+
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-8" author="sbilis">
+        <sql>
+            -- OPS.DOCUMENT_REPORT_TYPE definition
+
+            CREATE TABLE "OPS"."DOCUMENT_REPORT_TYPE"
+            (	"ID" NUMBER(19,0) NOT NULL ENABLE,
+            "DATA" BLOB,
+            "DESCRIPTION" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            "REQUEST_DATE" TIMESTAMP (6) NOT NULL ENABLE,
+            "REQUESTING_USER" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            "TEMPLATE_NAME" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            PRIMARY KEY ("ID")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255
+            ) SEGMENT CREATION DEFERRED
+            PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255
+            NOCOMPRESS LOGGING
+            LOB ("DATA") STORE AS BASICFILE (ENABLE STORAGE IN ROW CHUNK 8192 RETENTION
+            NOCACHE LOGGING ) ;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-9" author="sbilis">
+        <sql>
+            -- OPS.REPORT_PARAMETERS definition
+
+            CREATE TABLE "OPS"."REPORT_PARAMETERS"
+            (	"ID" NUMBER(19,0) NOT NULL ENABLE,
+            "GRID" NUMBER(1,0) DEFAULT 1 NOT NULL ENABLE,
+            "PARAMETER" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            "ID_DOCUMENT_REPORT_TYPE" NUMBER(19,0) NOT NULL ENABLE,
+            "ID_REP_PARAMS_REP_DATA_DETAILS" NUMBER(19,0) NOT NULL ENABLE,
+            PRIMARY KEY ("ID")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255
+            ) SEGMENT CREATION DEFERRED
+            PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255
+            NOCOMPRESS LOGGING;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-10" author="sbilis">
+        <sql>
+            -- OPS.REPORT_PARAMETERS foreign keys
+
+            ALTER TABLE "OPS"."REPORT_PARAMETERS" ADD CONSTRAINT "FKJ1MOD0ODYMAQ7X4O6OCD5XS9W" FOREIGN KEY ("ID_DOCUMENT_REPORT_TYPE")
+            REFERENCES "OPS"."DOCUMENT_REPORT_TYPE" ("ID") ENABLE;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-11" author="sbilis">
+        <sql>
+            ALTER TABLE "OPS"."REPORT_PARAMETERS" ADD CONSTRAINT "FKPB2XIHT56A75FRILS3RAW9TTE" FOREIGN KEY ("ID_REP_PARAMS_REP_DATA_DETAILS")
+            REFERENCES "OPS"."REPORT_DATA_DETAILS" ("ID") ENABLE;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-13" author="sbilis">
+        <sql>
+            -- OPS.DOC_TYPE_REP_DET definition
+
+            CREATE TABLE "OPS"."DOC_TYPE_REP_DET"
+            (	"INPUT_TYPE_ID" NUMBER(19,0) NOT NULL ENABLE,
+            "DOC_TYPE_ID" NUMBER(19,0) NOT NULL ENABLE,
+            PRIMARY KEY ("INPUT_TYPE_ID", "DOC_TYPE_ID")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255
+            ) SEGMENT CREATION DEFERRED
+            PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255
+            NOCOMPRESS LOGGING;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-14" author="sbilis">
+        <sql>
+            -- OPS.DOC_TYPE_REP_DET foreign keys
+
+            ALTER TABLE "OPS"."DOC_TYPE_REP_DET" ADD CONSTRAINT "FKFLL914E6QKMUVRX9D60GWJKU0" FOREIGN KEY ("DOC_TYPE_ID")
+            REFERENCES "OPS"."DOCUMENT_REPORT_TYPE" ("ID") ENABLE;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-16" author="sbilis">
+        <sql>
+            ALTER TABLE "OPS"."DOC_TYPE_REP_DET" ADD CONSTRAINT "FKKHK95KN804BITCCO604EYDJAP" FOREIGN KEY ("INPUT_TYPE_ID")
+            REFERENCES "OPS"."INPUT_TYPE" ("ID") ENABLE;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-17" author="sbilis">
+        <sql>
+            -- OPS.IN_TYPE_REP_DET definition
+
+            CREATE TABLE "OPS"."IN_TYPE_REP_DET"
+            (	"INPUT_TYPE_ID" NUMBER(19,0) NOT NULL ENABLE,
+            "REP_DET_ID" NUMBER(19,0) NOT NULL ENABLE,
+            PRIMARY KEY ("INPUT_TYPE_ID", "REP_DET_ID")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255
+            ) SEGMENT CREATION DEFERRED
+            PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255
+            NOCOMPRESS LOGGING;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-19" author="sbilis">
+        <sql>
+            -- OPS.IN_TYPE_REP_DET foreign keys
+
+            ALTER TABLE "OPS"."IN_TYPE_REP_DET" ADD CONSTRAINT "FK5SB9RWUGSAE0SD8KOTB386BJS" FOREIGN KEY ("INPUT_TYPE_ID")
+            REFERENCES "OPS"."INPUT_TYPE" ("ID") ENABLE;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-20" author="sbilis">
+        <sql>
+            ALTER TABLE "OPS"."IN_TYPE_REP_DET" ADD CONSTRAINT "FKCFPYHWT2YVSKIFL4YXMGEJXCR" FOREIGN KEY ("REP_DET_ID")
+            REFERENCES "OPS"."REPORT_DATA_DETAILS" ("ID") ENABLE;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-21" author="sbilis">
+        <sql>
+            -- OPS.CRITERIA_FIELD_DEFINITION definition
+
+            CREATE TABLE "OPS"."CRITERIA_FIELD_DEFINITION"
+            (	"ID" NUMBER(19,0) NOT NULL ENABLE,
+            "CLASS_TYPE_VALUE" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            "NAMED_PARAMETER" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            "OPERATION_TYPE" VARCHAR2(255 CHAR) NOT NULL ENABLE,
+            PRIMARY KEY ("ID")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255,
+            CONSTRAINT "UKSSXKHMYJ9FWOXADRJ8DO5S5FY" UNIQUE ("NAMED_PARAMETER", "CLASS_TYPE_VALUE", "OPERATION_TYPE")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 COMPUTE STATISTICS
+            ) SEGMENT CREATION DEFERRED
+            PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255
+            NOCOMPRESS LOGGING;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-22" author="sbilis">
+        <sql>
+            -- OPS.CRIT_FIELD_DEF_REP_DET definition
+
+            CREATE TABLE "OPS"."CRIT_FIELD_DEF_REP_DET"
+            (	"CRIT_FIELD_DET_ID" NUMBER(19,0) NOT NULL ENABLE,
+            "REP_DET_ID" NUMBER(19,0) NOT NULL ENABLE,
+            PRIMARY KEY ("CRIT_FIELD_DET_ID", "REP_DET_ID")
+            USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255
+            ) SEGMENT CREATION DEFERRED
+            PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255
+            NOCOMPRESS LOGGING;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-23" author="sbilis">
+        <sql>
+            -- OPS.CRIT_FIELD_DEF_REP_DET foreign keys
+
+            ALTER TABLE "OPS"."CRIT_FIELD_DEF_REP_DET" ADD CONSTRAINT "FK8H0L88VDQEOD0X0YVKPY3OQPU" FOREIGN KEY ("CRIT_FIELD_DET_ID")
+            REFERENCES "OPS"."CRITERIA_FIELD_DEFINITION" ("ID") ENABLE;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-24" author="sbilis">
+        <sql>
+            ALTER TABLE "OPS"."CRIT_FIELD_DEF_REP_DET" ADD CONSTRAINT "FKAQU42DAQBO3P0WFX1D2M602UU" FOREIGN KEY ("REP_DET_ID")
+            REFERENCES "OPS"."REPORT_DATA_DETAILS" ("ID") ENABLE;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-25" author="sbilis">
+        <sql>
+            create sequence crit_field_def_id_generator start with 1 increment by 1;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-26" author="sbilis">
+        <sql>
+            create sequence input_type_id_generator start with 1 increment by 1;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-27" author="sbilis">
+        <sql>
+            create sequence rep_data_det_id_generator start with 1 increment by 1;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-28" author="sbilis">
+        <sql>
+            create sequence rep_params_data_d_id_generator start with 1 increment by 1;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-29" author="sbilis">
+        <sql>
+            create sequence report_type_id_generator start with 1 increment by 1;
+        </sql>
+    </changeSet>
+    <changeSet id="changeset-30" author="sbilis">
+        <sql>
+            create sequence simple_rep_id_generator start with 1 increment by 1;
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,35 @@
+version: '3.0'
+
+services:
+
+  liquibase:
+    image: liquibase/liquibase:4.9.1
+    container_name: Liquibase_container
+    volumes:
+      - ./src/main/resources/changeLog/:/liquibase/changelog/
+      - ./src/main/resources/liquibase-${ENV}.properties:/liquibase/changelog/liquibase-${ENV}.properties
+      - ./db:/liquibase/classpath/
+    command: --defaults-file=/liquibase/changelog/liquibase-${ENV}.properties --classpath=/liquibase/classpath/ojdbc11.jar update
+    network_mode: "host"
+    dns: ["8.8.8.8"]
+    environment:
+      - NLS_LANG=AMERICAN_AMERICA.AL32UTF8
+      - JAVA_OPTS=$JAVA_OPTS -Doracle.jdbc.timezoneAsRegion=false -Xms1024m -Xmx2048m
+
+  reporting:
+    build: target/docker/reporting/1.0-SNAPSHOT/build
+    image: reporting:1.0-SNAPSHOT
+    restart: always
+    ports:
+      - 8083:8083
+      - 5006:5006
+    command: ["chmod", "-R", "777", "/tmp/curl-linux-x86_64-8.6.0/curl"]
+    dns: ["8.8.8.8"]
+    network_mode: bridge
+#    depends_on:
+#      - liquibase
+    environment:
+      JAVA_TOOL_OPTIONS: >-
+        -agentlib:jdwp=transport=dt_socket,address=*:5006,server=y,suspend=n
+        -Djasypt.encryptor.password=${SECRET_KEY}
+        -Doracle.jdbc.timezoneAsRegion=false
