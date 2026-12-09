@@ -104,9 +104,18 @@ public class DataGeneratorImpl implements DataGenerator {
         Query query = entityManager.createNativeQuery(specifications);
 
         query = getQuery(reportDataDetails, dbInput.getDbNamedParameterValues(), query);
-        query.unwrap(org.hibernate.query.Query.class).setResultTransformer(INSTANCE);
+        org.hibernate.query.Query hibernateQuery = query.unwrap(org.hibernate.query.Query.class);
+        hibernateQuery.setTupleTransformer(INSTANCE);
         try {
-            return query.getResultList();
+            List<?> results = hibernateQuery.getResultList();
+            return results.stream()
+                    .map(result -> {
+                        Map<?, ?> resultMap = (Map<?, ?>) result;
+                        Map<String, Object> typedResultMap = new HashMap<>();
+                        resultMap.forEach((key, value) -> typedResultMap.put((String) key, value));
+                        return typedResultMap;
+                    })
+                    .collect(toList());
         } catch (Exception exception) {
             log.error(ERROR_RUNNING_SQL_QUERY.getError(exception.getMessage()), exception);
             throw new ReportingException(INTERNAL_SERVER_ERROR, ERROR_RUNNING_SQL_QUERY, exception, exception.getMessage());
@@ -148,10 +157,20 @@ public class DataGeneratorImpl implements DataGenerator {
                 }
 
                 query = getQuery(reportDataDetailsItem, dbInput != null ? dbInput.getDbNamedParameterValues() : null, query);
-                query.unwrap(org.hibernate.query.Query.class).setResultTransformer(INSTANCE);
+                query.unwrap(org.hibernate.query.Query.class).setTupleTransformer(INSTANCE);
 
                 try {
-                    reportResultData.put(reportParameterName, query.getResultList());
+                    org.hibernate.query.Query hibernateQuery = query.unwrap(org.hibernate.query.Query.class);
+                    List<?> results = hibernateQuery.getResultList();
+                    List<Map<String, Object>> typedResults = results.stream()
+                            .map(result -> {
+                                Map<?, ?> resultMap = (Map<?, ?>) result;
+                                Map<String, Object> typedResultMap = new HashMap<>();
+                                resultMap.forEach((key, value) -> typedResultMap.put((String) key, value));
+                                return typedResultMap;
+                            })
+                            .collect(toList());
+                    reportResultData.put(reportParameterName, typedResults);
                 } catch (Exception exception) {
                     log.error(ERROR_RUNNING_SQL_QUERY.getError(exception.getMessage()), exception);
                     throw new ReportingException(INTERNAL_SERVER_ERROR, ERROR_RUNNING_SQL_QUERY, exception, exception.getMessage());
@@ -167,7 +186,7 @@ public class DataGeneratorImpl implements DataGenerator {
         List<InputType> inputTypeList = inputTypeRepository.findAllByReportDataDetailsId(reportDataDetailsId);
 
         if (dbInput.getDbNamedParameterValues() == null && !inputTypeList.isEmpty()) {
-            List<String> inputTypeParameters = inputTypeList.stream().map(InputType::getNamedParameter).collect(toList());
+            List<String> inputTypeParameters = inputTypeList.stream().map(inputType -> inputType.getNamedParameter()).collect(toList());
             log.error(INPUT_TYPE_PARAMETERS_NOT_DEFINED.getError(inputTypeParameters));
             throw new ReportingException(INTERNAL_SERVER_ERROR, INPUT_TYPE_PARAMETERS_NOT_DEFINED, inputTypeParameters);
         }
@@ -180,7 +199,7 @@ public class DataGeneratorImpl implements DataGenerator {
                             inputType.getNamedParameter().equals(dbNamedParameterValue.getNamedParameter()) &&
                                     (
                                             dbNamedParameterValue.getValue() == null ||
-                                            (dbNamedParameterValue.getValue() != null && inputType.getClassTypeValue().getCls().isAssignableFrom(dbNamedParameterValue.getValue().getClass()))
+                                            (dbNamedParameterValue.getValue() != null && ((Class<?>) inputType.getClassTypeValue().getCls()).isAssignableFrom(dbNamedParameterValue.getValue().getClass()))
                                     )
                     ) {
                         foundNamedParameter = true;

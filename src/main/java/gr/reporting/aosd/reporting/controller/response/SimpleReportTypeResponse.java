@@ -17,6 +17,7 @@ public class SimpleReportTypeResponse implements Serializable {
 
     private Long id;
     private String requestingUser;
+    @Builder.Default
     private LocalDateTime requestDate = now();
     private String description;
     private ReportDataDetailsResponse reportDataDetailsResponse;

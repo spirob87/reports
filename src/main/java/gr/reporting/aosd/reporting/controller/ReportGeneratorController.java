@@ -62,7 +62,11 @@ public class ReportGeneratorController {
     }
 
     private void configureResponse(final FileDataResponse fileDataResponse, final HttpServletResponse response) {
-        ByteArrayResource byteArrayResource = new ByteArrayResource(fileDataResponse.getBlobData()) {
+        byte[] blobData = fileDataResponse.getBlobData();
+        if (blobData == null) {
+            blobData = new byte[0];
+        }
+        ByteArrayResource byteArrayResource = new ByteArrayResource(blobData) {
             @Override
             public String getFilename() {
                 return fileDataResponse.getFileName();

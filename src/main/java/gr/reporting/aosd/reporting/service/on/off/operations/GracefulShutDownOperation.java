@@ -5,6 +5,7 @@ import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -18,7 +19,7 @@ public class GracefulShutDownOperation implements ApplicationContextAware {
     }
 
     @Override
-    public void setApplicationContext(final ApplicationContext ctx) throws BeansException {
+    public void setApplicationContext(@NonNull final ApplicationContext ctx) throws BeansException {
         this.context = ctx;
     }
 }

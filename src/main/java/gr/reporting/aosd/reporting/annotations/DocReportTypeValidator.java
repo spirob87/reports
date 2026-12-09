@@ -63,6 +63,7 @@ public class DocReportTypeValidator implements
             errorMessages.add(errorMessage);
         }*/
 
+        //TODO rethink
         List<String> allReportDataDetailParameters =
                 documentReportType.getReportParameters().getReportParameters()
                         .stream().map(ReportParametersRequest::getParameter)

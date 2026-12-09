@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -116,23 +117,23 @@ public class ReportTypeServiceImpl implements ReportTypeService {
                 .getAndOperations();
 
         final ReportDataDetails reportDataDetailsDb = reportDataDetailsRepository.save(
-                ReportDataDetails.builder()
+            Objects.requireNonNull(ReportDataDetails.builder()
                         .sql(reportDataDetailsInput.getSql())
                         .andOperations(new HashSet<>())
                         .namedParameters(new HashSet<>())
-                        .build()
+                .build())
         );
         updateInputTypesFromReportDetails(reportDataDetailsDb, inputTypeSet);
         updateCriteriaFieldDefinitions(reportDataDetailsDb, criteriaFieldDefinitionSet);
 
         simpleReportTypeRepository.save(
-                SimpleReportType.builder()
+                Objects.requireNonNull(SimpleReportType.builder()
                         .description(simpleReportType.getDescription())
                         .reportExtension(simpleReportType.getReportExtension())
                         .requestingUser(simpleReportType.getRequestingUser())
                         .requestDate(now())
                         .reportDataDetails(reportDataDetailsDb)
-                        .build()
+                        .build())
         );
 
         return simpleReportType;
@@ -144,14 +145,14 @@ public class ReportTypeServiceImpl implements ReportTypeService {
 
         try {
             documentReportType.setRequestingUser("user");
-            DocumentReportType documentReportTypeDb = documentReportTypeRepository
-                    .save(DocumentReportType.builder()
+                DocumentReportType documentReportTypeDb = Objects.requireNonNull(
+                    documentReportTypeRepository.save(Objects.requireNonNull(DocumentReportType.builder()
                             .data(documentReportType.getFile().getBytes())
                             .description(documentReportType.getDescription())
                             .requestDate(now())
                             .templateName(documentReportType.getTemplateName())
                             .requestingUser(documentReportType.getRequestingUser())
-                            .build());
+                        .build())), "Unable to save document report type");
 
             for (ReportParametersRequest reportParameters : documentReportType.getReportParameters().getReportParameters()) {
 
@@ -159,12 +160,12 @@ public class ReportTypeServiceImpl implements ReportTypeService {
                         .findBySql(reportParameters.getReportDataDetails().getSql());
 
                 reportDataDetailsOptional.ifPresentOrElse(reportDataDetails ->
-                        reportParametersRepository.save(ReportParameters.builder()
+                        reportParametersRepository.save(Objects.requireNonNull(ReportParameters.builder()
                                 .parameter(reportParameters.getParameter())
                                 .grid(reportParameters.getGrid())
                                 .reportDataDetails(reportDataDetails)
                                 .documentReportType(documentReportTypeDb)
-                                .build()), () -> {
+                                .build())), () -> {
 
                     ReportDataDetailsRequest reportDataDetailsInput = reportParameters
                             .getReportDataDetails();
@@ -173,21 +174,20 @@ public class ReportTypeServiceImpl implements ReportTypeService {
                             .getNamedParameters();
                     Set<CriteriaFieldDefinitionRequest> criteriaFieldDefinitionSet = reportParameters
                             .getReportDataDetails().getAndOperations();
-                    final ReportDataDetails reportDataDetailsDb = reportDataDetailsRepository.save(
-                            ReportDataDetails.builder()
+                    final ReportDataDetails reportDataDetailsDb = reportDataDetailsRepository
+                            .save(Objects.requireNonNull(ReportDataDetails.builder()
                                     .sql(reportDataDetailsInput.getSql())
                                     .andOperations(new HashSet<>())
                                     .namedParameters(new HashSet<>())
-                                    .build()
-                    );
+                                    .build(), "Unable to build report data details"));
                     updateInputTypesFromReportDetails(reportDataDetailsDb, inputTypesSet);
                     updateCriteriaFieldDefinitions(reportDataDetailsDb, criteriaFieldDefinitionSet);
-                    reportParametersRepository.save(ReportParameters.builder()
+                    reportParametersRepository.save(Objects.requireNonNull(ReportParameters.builder()
                             .parameter(reportParameters.getParameter())
                             .grid(reportParameters.getGrid())
                             .reportDataDetails(reportDataDetailsDb)
                             .documentReportType(documentReportTypeDb)
-                            .build());
+                            .build()));
                 });
             }
             documentReportType.setFile(null);
@@ -206,14 +206,14 @@ public class ReportTypeServiceImpl implements ReportTypeService {
                     () -> new ReportingException(INTERNAL_SERVER_ERROR, NON_EXISTENT_REPORT_TYPE,
                             id));
 
-            simpleReportTypeRepository.deleteById(simpleReportType.getId());
+            simpleReportTypeRepository.deleteById(Objects.requireNonNull(simpleReportType.getId()));
         } else {
             DocumentReportType documentReportType = documentReportTypeRepository.findById(id).orElseThrow(
                     () -> new ReportingException(INTERNAL_SERVER_ERROR, NON_EXISTENT_REPORT_TYPE,
                             id));
 
             for (ReportParameters reportParameters : documentReportType.getReportParameters()) {
-                reportParametersRepository.deleteById(reportParameters.getId());
+                reportParametersRepository.deleteById(Objects.requireNonNull(reportParameters.getId()));
             }
             documentReportTypeRepository.deleteById(id);
         }
@@ -270,13 +270,15 @@ public class ReportTypeServiceImpl implements ReportTypeService {
                 }, () -> {
                     HashSet<ReportDataDetails> reportDataDetailsSet = new HashSet<>();
                     reportDataDetailsSet.add(reportDataDetails);
-                    CriteriaFieldDefinition criteriaFieldDefinitionDb = CriteriaFieldDefinition
-                            .builder()
-                            .classTypeValue(criteriaFieldDefinitionRequest.getClassTypeValue())
-                            .namedParameter(criteriaFieldDefinitionRequest.getNamedParameter())
-                            .operationType(criteriaFieldDefinitionRequest.getOperationType())
-                            .reportDataDetails(reportDataDetailsSet)
-                            .build();
+                    CriteriaFieldDefinition criteriaFieldDefinitionDb = Objects.requireNonNull(
+                            CriteriaFieldDefinition
+                                    .builder()
+                                    .classTypeValue(criteriaFieldDefinitionRequest.getClassTypeValue())
+                                    .namedParameter(criteriaFieldDefinitionRequest.getNamedParameter())
+                                    .operationType(criteriaFieldDefinitionRequest.getOperationType())
+                                    .reportDataDetails(reportDataDetailsSet)
+                                    .build(),
+                            "Unable to build criteria field definition");
                     criteriaFieldDefinitionRepository.save(criteriaFieldDefinitionDb);
                 });
             }

@@ -1,9 +1,10 @@
 .idea
 target
 *.iml
-curl-8.4.0_6-win64-mingw
+curl-8.23.0_11-win64-mingw
 curl-linux-x86_64-8.6.0
 reporting.txt
 SCHEMA.txt
 nextcloudconfig
 images
+.vscode

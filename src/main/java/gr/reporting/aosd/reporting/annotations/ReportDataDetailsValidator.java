@@ -53,6 +53,7 @@ public class ReportDataDetailsValidator implements ConstraintValidator<ReportDat
         Map<String, List<String>> map = findIndicesOfNamedParameters(reportType.getSql());
 
         Set<String> keys = map.keySet().stream().map(s -> s.replace(":", "")).collect(toSet());
+        //TODO rethink
         Set<String> inputNamedParameters = reportType.getNamedParameters().stream()
                 .map(InputTypeRequest::getNamedParameter).collect(toSet());
 

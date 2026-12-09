@@ -112,7 +112,10 @@ public class CommandLineAppStartupRunner implements CommandLineRunner {
 
     private void extractZip(final String curlZipInstallationUrl, final Path targetDir) {
 
-        try (InputStream inputStream = resourceLoader.getResource(curlZipInstallationUrl).getInputStream();
+        final String resourceLocation = Objects.requireNonNull(curlZipInstallationUrl,
+                "curlZipInstallationUrl must not be null");
+
+        try (InputStream inputStream = resourceLoader.getResource(resourceLocation).getInputStream();
              ArchiveInputStream<ZipArchiveEntry> archiveInputStream = archiveStreamFactory
                         .createArchiveInputStream(ZIP, inputStream)) {
 

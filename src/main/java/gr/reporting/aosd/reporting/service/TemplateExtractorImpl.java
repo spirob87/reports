@@ -1,6 +1,7 @@
 package gr.reporting.aosd.reporting.service;
 
 import gr.reporting.aosd.reporting.error.handling.ReportingException;
+import java.util.Map.Entry;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Comment;
@@ -22,8 +23,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.Map.Entry;
-import java.util.stream.Collectors;
 
 import static gr.reporting.aosd.reporting.entities.FormatCells.*;
 import static gr.reporting.aosd.reporting.error.handling.ErrorMessage.EXCEL_PROBLEM_EXPORT;
@@ -33,6 +32,7 @@ import static java.lang.String.join;
 import static java.time.ZoneId.systemDefault;
 import static java.time.format.DateTimeFormatter.ofPattern;
 import static java.util.Optional.ofNullable;
+import static java.util.stream.Collectors.toMap;
 import static org.apache.poi.ss.util.CellReference.convertNumToColString;
 import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 
@@ -58,7 +58,7 @@ class TemplateExtractorImpl implements TemplateExtractor {
             Map<String, List<Map<String, Object>>> xlsParametersFiltered = xlsParameters.entrySet().stream().filter(reportParametersListEntry -> {
                 String[] reportParametersListEntryParts = reportParametersListEntry.getKey().split(TILDA);
                 return parseBoolean(reportParametersListEntryParts[1]);
-            }).collect(Collectors.toMap(reportParametersListEntry -> {
+            }).collect(toMap(reportParametersListEntry -> {
                 String[] reportParametersListEntryParts = reportParametersListEntry.getKey().split(TILDA);
                 return reportParametersListEntryParts[0];
             }, Entry::getValue));

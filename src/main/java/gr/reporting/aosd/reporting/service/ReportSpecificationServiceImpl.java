@@ -312,7 +312,11 @@ public class ReportSpecificationServiceImpl implements ReportSpecificationServic
     }
 
     private ArrayList<Object> getCriteriaValue(final CriteriaField criteriaField) {
-        return (ArrayList<Object>) criteriaField.getValue();
+        //TODO rethink
+        if (criteriaField.getValue() instanceof List<?>) {
+            return new ArrayList<>((List<?>) criteriaField.getValue());
+        }
+        throw new IllegalArgumentException("IN criteria value must be a list");
     }
 
     private boolean isNotStringOrIsAllNull(final ArrayList<Object> list) {

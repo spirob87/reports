@@ -14,6 +14,7 @@ import org.springframework.core.convert.converter.Converter;
 @Slf4j
 public class StringToDocumentReportTypeRequestConverter implements Converter<String, ReportParametersItemsRequest> {
 
+    //todo maybe it is null
     @Override
     public ReportParametersItemsRequest convert(final String source) {
         ObjectMapper objectMapper = new ObjectMapper();
